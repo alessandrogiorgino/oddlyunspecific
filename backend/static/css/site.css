@@ -35,7 +35,7 @@ body {
   font-synthesis-weight: none;
   text-rendering: optimizeLegibility;
   /* Sticky footer: on a short page — a one-line post especially — <main> grows
-     to fill the viewport so the colophon (rss · console · private) sits at the
+     to fill the viewport so the colophon (rss · private · write) sits at the
      bottom instead of floating under the text. Long pages are unaffected. */
   min-height: 100vh;
   min-height: 100dvh;

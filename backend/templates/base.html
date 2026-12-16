@@ -25,8 +25,10 @@
 <footer class="colophon">
   <a href="{% url 'blog:feed' %}">rss</a>
   {% if user.is_authenticated and user.is_staff %}
-  · <a href="{% url 'writer:console' %}">console</a>
   · <a href="{% url 'journal:entry_list' %}">private</a>
+  · <a href="{% url 'writer:console' %}?new">write</a>
+  {% else %}
+  · <a href="{% url 'writer:login' %}" rel="nofollow">login</a>
   {% endif %}
 </footer>
 </body>

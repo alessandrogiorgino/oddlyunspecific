@@ -250,7 +250,7 @@
     table(KEYS);
   });
 
-  define(["ls"], "list posts — `ls drafts` / `ls published`", function (args) {
+  define(["ls", "ll"], "list posts — `ls drafts` / `ls published`", function (args) {
     var query = "";
     if (args[0] === "drafts") { query = "?status=draft"; }
     if (args[0] === "published") { query = "?status=published"; }
@@ -399,9 +399,9 @@
 
   /* Journal lives behind `j <subcommand>` so nothing private is ever one
      mistyped character away from a public command. */
-  define(["j"], "journal — `j ls | j new | j open <id> | j rm <id> !`", function (args) {
+  define(["j"], "journal — `j ls / ll | j new | j open <id> | j rm <id> !`", function (args) {
     var sub = args.shift();
-    if (sub === "ls" || sub === undefined) {
+    if (sub === "ls" || sub === "ll" || sub === undefined) {
       return api("journal/").then(function (data) {
         if (!data.entries.length) { return warn("journal is empty"); }
         table(data.entries.map(function (entry) {
@@ -935,4 +935,14 @@
   say(USER + " authenticated · second factor verified · session is https-only");
   say("`help` for commands · `ls` for posts · `j ls` for the private journal");
   els.cmd.focus();
+
+  /* The site footer's "write" link lands here as /write/?new: the command line
+     starts with `new ` typed, so the next thing is the title and Enter. Nothing
+     is created until then, so a stray click leaves no untitled draft behind.
+     The query is dropped so a reload is a plain console again. */
+  if (new URLSearchParams(window.location.search).has("new")) {
+    els.cmd.value = "new ";
+    els.cmd.setSelectionRange(els.cmd.value.length, els.cmd.value.length);
+    window.history.replaceState(null, "", window.location.pathname);
+  }
 })();

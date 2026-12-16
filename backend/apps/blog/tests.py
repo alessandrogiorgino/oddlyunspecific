@@ -222,3 +222,21 @@ class HeaderTests(TestCase):
         body = response.content.decode()
         self.assertIn("Disallow: /private/", body)
         self.assertNotIn("console-", body)
+
+
+class FooterTests(TestCase):
+    def test_visitor_gets_a_login_link_and_nothing_private(self):
+        body = self.client.get(reverse("blog:post_list")).content.decode()
+        self.assertIn(f'href="{reverse("writer:login")}"', body)
+        self.assertNotIn(f'href="{reverse("writer:console")}"', body)
+        self.assertNotIn(f'href="{reverse("writer:console")}?new"', body)
+        self.assertNotIn(f'href="{reverse("journal:entry_list")}"', body)
+
+    def test_staff_gets_private_and_write_instead(self):
+        user = get_user_model().objects.create_user("a", password="x" * 20, is_staff=True)
+        self.client.force_login(user)
+        body = self.client.get(reverse("blog:post_list")).content.decode()
+        self.assertNotIn(f'href="{reverse("writer:login")}"', body)
+        self.assertIn(f'href="{reverse("journal:entry_list")}"', body)
+        self.assertIn(f'href="{reverse("writer:console")}?new"', body)
+        self.assertNotIn(f'href="{reverse("writer:console")}"', body)
