@@ -44,7 +44,10 @@ oddlyunspecific.com {
 			# never changes meaning and can be cached forever.
 			Cache-Control "public, max-age=31536000, immutable"
 			X-Content-Type-Options nosniff
-			Cross-Origin-Resource-Policy same-origin
+			# cross-origin, not same-origin: post images are public and web
+			# feed readers embed them in their own pages. Must match
+			# config/views.py serve_media, which answers when this misses.
+			Cross-Origin-Resource-Policy cross-origin
 			-Server
 		}
 		file_server @onvolume

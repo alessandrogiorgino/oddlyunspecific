@@ -66,4 +66,8 @@ def serve_media(request, path):
     response["X-Content-Type-Options"] = "nosniff"
     # Filenames carry a content hash, so a given URL never changes meaning.
     response["Cache-Control"] = "public, max-age=31536000, immutable"
+    # Post images are public and meant to travel: a web feed reader shows them
+    # inside its own page, which same-origin (the site-wide default) would
+    # block. Must match the header the shared Caddy sets on /media/.
+    response["Cross-Origin-Resource-Policy"] = "cross-origin"
     return response

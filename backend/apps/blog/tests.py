@@ -2,7 +2,7 @@ import re
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -174,6 +174,20 @@ class VisibilityTests(TestCase):
     def test_feed_excludes_drafts(self):
         response = self.client.get(reverse("blog:feed"))
         self.assertNotContains(response, "Still cooking")
+
+    @override_settings(SITE_URL="https://example.org")
+    def test_feed_items_carry_absolute_urls(self):
+        post = Post.objects.create(
+            title="With a picture",
+            body="![x](/media/img/ab/cd.png) [elsewhere](https://other.example/) [up](#top)",
+            status=Post.Status.PUBLISHED,
+            author=self.user,
+        )
+        body = self.client.get(reverse("blog:feed")).content.decode()
+        self.assertIn('src="https://example.org/media/img/ab/cd.png"', body)
+        self.assertIn('href="https://other.example/"', body)
+        self.assertIn(f'href="https://example.org/{post.slug}/#top"', body)
+        self.assertNotIn('src="/media/', body)
 
     def test_sitemap_excludes_drafts(self):
         response = self.client.get("/sitemap.xml")

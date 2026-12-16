@@ -312,6 +312,18 @@ class UploadTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertRegex(response.json()["url"], r"^/media/img/[0-9a-f]{2}/[0-9a-f]{64}\.png$")
 
+    def test_served_image_may_be_embedded_cross_origin(self):
+        # Web feed readers show post images inside their own pages.
+        url = self.post_file("a.png", png_bytes(), "image/png").json()["url"]
+        self.addCleanup((settings.MEDIA_ROOT / url.removeprefix("/media/")).unlink)
+        self.client.logout()
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Cross-Origin-Resource-Policy"], "cross-origin")
+        # Drain rather than close(): the test client's wrapper closes the file
+        # without firing request_finished, which would drop the DB connection.
+        b"".join(response.streaming_content)
+
     def test_script_disguised_as_an_image_is_refused(self):
         response = self.post_file("a.png", b"#!/bin/sh\nrm -rf /\n", "image/png")
         self.assertEqual(response.status_code, 415)
